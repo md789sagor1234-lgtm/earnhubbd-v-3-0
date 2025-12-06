@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Social Premium Rewards</title>
+    
+    <!-- Fonts: Inter (Similar to Facebook/Instagram UI) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Monetag Script -->
+    <script src='//libtl.com/sdk.js' data-zone='10279477' data-sdk='show_10279477'></script>
+    
+    <style>
+        :root {
+            /* Premium Gradient Theme Colors */
+            --premium-gold: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+            --premium-blue: linear-gradient(135deg, #0099FF 0%, #3366FF 50%, #6633FF 100%);
+            --premium-purple: linear-gradient(135deg, #9D50BB 0%, #6E48AA 50%, #4776E6 100%);
+            
+            /* Dark Theme Bases */
+            --bg-color: #0a0a0a;
+            --surface-color: #151515;
+            --card-color: #1c1c1c;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-gold: #FFD700;
+            
+            /* Accents */
+            --success-color: #00DE76;
+            --accent-color: #0099FF;
+            --warning-color: #FFA500;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        /* Premium Ambient Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 153, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(157, 80, 187, 0.05) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+            animation: gradientShift 20s ease infinite alternate;
+        }
+
+        /* Premium Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .premium-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            position: relative;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .premium-logo::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: var(--premium-gold);
+            z-index: -1;
+            filter: blur(10px);
+            opacity: 0.7;
+        }
+
+        .premium-logo i {
+            font-size: 48px;
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-progress {
+            position: absolute;
+            height: 100%;
+            width: 0%;
+            background: var(--premium-gold);
+            border-radius: 10px;
+            animation: loading 2s ease-in-out forwards;
+        }
+
+        .loading-subtext {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 110px;
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        /* Premium Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px 0;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .header h1::before {
+            content: '\f521';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .premium-badge {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(0, 153, 255, 0.2));
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-content {
+            font-size: 12px;
+            font-weight: 700;
+            color: #FFD700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Premium Cards */
+        .user-card, .stat-card, .progress-container, .rate-info, .withdraw-section, .ad-status {
+            background: linear-gradient(135deg, var(--card-color) 0%, var(--surface-color) 100%);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-card::before, .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--premium-gold);
+        }
+
+        /* User Profile */
+        .user-card { 
+            display: flex; 
+            align-items: center; 
+            backdrop-filter: blur(10px);
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-right: 20px;
+            position: relative;
+            background: linear-gradient(135deg, #1c1c1c, #000);
+            padding: 3px;
+        }
+        
+        .user-avatar::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: var(--premium-gold);
+            z-index: -1;
+            animation: rotate 10s linear infinite;
+        }
+
+        .user-info h3 { 
+            font-size: 20px; 
+            margin-bottom: 8px; 
+            font-weight: 700; 
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .user-info p { 
+            color: var(--text-secondary); 
+            font-size: 14px; 
+            letter-spacing: 0.3px;
+        }
+        
+        .user-info p span { 
+            color: var(--text-gold); 
+            font-weight: 700; 
+            font-size: 15px;
+        }
+
+        /* Stats Grid */
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card { 
+            text-align: center; 
+            padding: 24px 16px; 
+            margin-bottom: 0;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 { 
+            font-size: 13px; 
+            color: var(--text-secondary); 
+            margin-bottom: 12px; 
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-card p { 
+            font-size: 32px; 
+            font-weight: 800; 
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .stat-card:nth-child(1) p {
+            background: var(--premium-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card:nth-child(2) p {
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Progress Bar */
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .progress-header span:first-child {
+            color: var(--text-secondary);
+        }
+
+        .progress-header span:last-child {
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1s ease;
+            background: var(--premium-gold);
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        /* Premium Buttons */
+        .action-buttons { 
+            display: grid; 
+            gap: 16px; 
+            margin: 30px 0; 
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn.live-gradient-bg {
+            background: var(--premium-gold);
+            color: #000;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn.live-gradient-bg:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn-blue {
+            background: var(--premium-blue);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(0, 153, 255, 0.4);
+        }
+
+        .btn-blue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 153, 255, 0.6);
+        }
+        
+        .btn-red {
+            background: linear-gradient(135deg, #FF416C 0%, #FF4B2B 100%);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(255, 65, 108, 0.4);
+        }
+
+        .btn-red:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 65, 108, 0.6);
+        }
+
+        .btn:disabled { 
+            opacity: 0.5; 
+            cursor: not-allowed; 
+            filter: grayscale(1);
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .btn i { 
+            margin-right: 12px; 
+            font-size: 20px; 
+        }
+
+        /* Ad Status */
+        .ad-status { 
+            text-align: center; 
+            font-size: 14px; 
+            font-weight: 600; 
+            background: linear-gradient(135deg, rgba(0, 222, 118, 0.1) 0%, rgba(0, 153, 255, 0.1) 100%); 
+            border: 1px solid rgba(0, 222, 118, 0.3); 
+            color: var(--success-color);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed; 
+            bottom: 20px; 
+            left: 20px; 
+            right: 20px;
+            background: rgba(21, 21, 21, 0.95); 
+            backdrop-filter: blur(20px);
+            border-radius: 25px; 
+            display: flex; 
+            justify-content: space-around;
+            padding: 15px 10px; 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 215, 0, 0.2); 
+            z-index: 999;
+            max-width: 440px; 
+            margin: 0 auto;
+        }
+        
+        .nav-item { 
+            color: #888; 
+            text-decoration: none; 
+            font-size: 11px; 
+            text-align: center; 
+            transition: all 0.3s ease; 
+            width: 70px; 
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-item i { 
+            font-size: 24px; 
+            margin-bottom: 6px; 
+            display: block; 
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active { 
+            color: #FFD700;
+        }
+        
+        .nav-item.active i {
+            background: var(--premium-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: translateY(-5px);
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed; 
+            top: 40px; 
+            left: 50%; 
+            transform: translateX(-50%) scale(0.9);
+            background: linear-gradient(135deg, rgba(28, 28, 30, 0.95), rgba(21, 21, 21, 0.95)); 
+            color: #fff; 
+            padding: 16px 30px; 
+            border-radius: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5); 
+            font-size: 14px; 
+            font-weight: 600;
+            display: flex; 
+            align-items: center; 
+            opacity: 0; 
+            pointer-events: none;
+            transition: 0.4s; 
+            z-index: 2000; 
+            width: max-content;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            backdrop-filter: blur(20px);
+        }
+        
+        .notification.show { 
+            opacity: 1; 
+            transform: translateX(-50%) scale(1); 
+        }
+        
+        .notification i { 
+            margin-right: 12px; 
+            font-size: 18px;
+        }
+        
+        .notification.success i { 
+            color: var(--success-color); 
+        }
+        
+        .notification.error i { 
+            color: #FF416C; 
+        }
+
+        .notification.info i {
+            color: var(--accent-color);
+        }
+
+        /* Page Animations */
+        .page-section { 
+            display: none; 
+            opacity: 0; 
+            animation: fadeUp 0.5s ease forwards; 
+        }
+        
+        .page-section.active { 
+            display: block; 
+        }
+
+        /* Coin Animation */
+        .coin-animation {
+            position: absolute; 
+            font-size: 50px; 
+            z-index: 1000;
+            animation: coinFly 1s forwards; 
+            pointer-events: none;
+        }
+        
+        @keyframes coinFly {
+            0% { 
+                transform: translateY(0) scale(1) rotate(0deg); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translateY(-150px) scale(1.5) rotate(360deg); 
+                opacity: 0; 
+            }
+        }
+
+        .footer { 
+            text-align: center; 
+            font-size: 12px; 
+            color: #666; 
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            letter-spacing: 0.5px;
+        }
+
+        /* Premium Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Helper Classes */
+        .text-gradient { 
+            background: var(--premium-gold); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text;
+        }
+        
+        .text-blue { 
+            background: var(--premium-blue); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text;
+        }
+
+        .text-purple {
+            background: var(--premium-purple);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Premium Withdraw Section */
+        .withdraw-section {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .withdraw-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 215, 0, 0.05) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+                padding-bottom: 100px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .stat-card p {
+                font-size: 28px;
+            }
+            
+            .btn {
+                padding: 16px;
+                font-size: 15px;
+            }
+            
+            .bottom-nav {
+                left: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Premium Loading Screen -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="premium-logo">
+            <i class="fas fa-crown"></i>
+        </div>
+        <div class="loading-text">SOCIAL PREMIUM REWARDS</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <div class="loading-subtext">Loading Premium Experience...</div>
+    </div>
+
+    <div class="container" id="main-container">
+        <!-- Premium Header -->
+        <div class="header">
+            <h1>SocialPremium</h1>
+            <div class="premium-badge">
+                <span class="badge-content"><i class="fas fa-crown"></i> Premium</span>
+            </div>
+        </div>
+        
+        <!-- HOME PAGE -->
+        <div class="page-section active" id="home-page">
+            <!-- User Profile Card -->
+            <div class="user-card">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div class="user-info">
+                    <h3>Welcome, Premium Member</h3>
+                    <p>ID: <span id="user-id">Loading...</span></p>
+                </div>
+            </div>
+            
+            <!-- Dashboard Stats -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3><i class="fas fa-tasks"></i> Tasks Completed</h3>
+                    <p id="watched-ads">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-gem"></i> Total Balance</h3>
+                    <p id="earned-money">0.00</p>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Withdrawal Goal</span>
+                    <span id="ads-progress" class="text-gradient">0/10 ৳</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="ad-status" id="ad-status">
+                <i class="fas fa-bolt" style="margin-right: 8px;"></i> Premium Network Active
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn live-gradient-bg" id="watch-ad-btn" onclick="watchAd()">
+                    <i class="fas fa-play-circle"></i> Watch Video (+0.10৳)
+                </button>
+                <button class="btn btn-blue" id="auto-ad-btn" onclick="startAutoAds()">
+                    <i class="fas fa-robot"></i> Premium Auto Mode
+                </button>
+                <button class="btn btn-red" id="stop-auto-btn" onclick="stopAutoAds()" disabled>
+                    <i class="fas fa-stop-circle"></i> Stop Auto
+                </button>
+                <button class="btn" style="background: linear-gradient(135deg, #333 0%, #000 100%); color: #fff; border: 1px solid rgba(255, 215, 0, 0.3);" onclick="showWithdrawForm()">
+                    <i class="fas fa-gem"></i> Premium Cashout
+                </button>
+            </div>
+            
+            <div class="rate-info" style="text-align: center;">
+                <p style="margin-bottom: 5px; font-size: 14px; color: var(--text-secondary);">
+                    <i class="fas fa-star text-gradient" style="margin-right: 5px;"></i> Premium Rate: 0.10 BDT / Task
+                </p>
+            </div>
+        </div>
+        
+        <!-- EARN PAGE -->
+        <div class="page-section" id="earn-page">
+            <h3 style="margin-bottom: 25px; font-weight: 800; font-size: 22px;" class="text-gradient">Start Earning</h3>
+            <div class="stat-card" style="margin-bottom: 25px; background: linear-gradient(135deg, #1c1c1c 0%, #151515 100%); border: 1px solid rgba(255, 215, 0, 0.2);">
+                <h3><i class="fas fa-chart-line" style="margin-right: 8px;"></i> Daily Earnings</h3>
+                <p id="daily-earned" class="text-gradient" style="font-size: 36px;">0.00</p>
+            </div>
+            <div class="action-buttons">
+                <button class="btn live-gradient-bg" id="watch-ad-btn-earn" onclick="watchAd()">
+                    <i class="fas fa-play"></i> Watch & Earn
+                </button>
+                <button class="btn btn-blue" id="auto-ad-btn-earn" onclick="startAutoAds()">
+                    <i class="fas fa-bolt"></i> Auto Bot
+                </button>
+                <button class="btn btn-red" id="stop-auto-btn-earn" onclick="stopAutoAds()" disabled>
+                    <i class="fas fa-power-off"></i> Stop Bot
+                </button>
+            </div>
+            
+            <div class="rate-info" style="margin-top: 30px; text-align: center; padding: 20px; background: rgba(255, 215, 0, 0.05); border-radius: 15px; border: 1px solid rgba(255, 215, 0, 0.1);">
+                <h4 style="margin-bottom: 10px; color: var(--text-gold);"><i class="fas fa-lightbulb"></i> Pro Tip</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                    Use <span class="text-gradient">Auto Mode</span> for continuous earnings. The system automatically watches videos every 10 seconds when enabled.
+                </p>
+            </div>
+        </div>
+        
+        <!-- WITHDRAW PAGE -->
+        <div class="page-section" id="withdraw-page">
+            <h3 style="margin-bottom: 25px; font-weight: 800; font-size: 22px;" class="text-gradient">Premium Wallet</h3>
+            
+            <div class="stat-card" style="border: 1px solid rgba(0, 222, 118, 0.3);">
+                <h3><i class="fas fa-wallet"></i> Available Funds</h3>
+                <p id="total-earned-withdraw" style="font-size: 36px; color: var(--success-color);">0.00 ৳</p>
+            </div>
+            
+            <div class="withdraw-section" id="withdraw-section">
+                <!-- Lock Screen -->
+                <div id="withdraw-lock-container" style="display: none; text-align: center; padding: 40px 20px;">
+                    <div style="font-size: 50px; margin-bottom: 20px; color: var(--text-secondary);"><i class="fas fa-lock"></i></div>
+                    <h3 style="font-size: 20px; margin-bottom: 10px;" class="text-gradient">Premium Gateway Locked</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 25px; line-height: 1.5;">
+                        Complete one-time verification to unlock instant payments.
+                    </p>
+                    <button class="btn live-gradient-bg" onclick="unlockWithdrawal()" style="width: auto; padding: 15px 30px;">
+                        <i class="fas fa-unlock-alt"></i> UNLOCK PREMIUM WITHDRAWAL
+                    </button>
+                </div>
+
+                <!-- Withdrawal Form -->
+                <div id="withdraw-form-content" style="display: none;">
+                    <div style="background: linear-gradient(135deg, rgba(0, 153, 255, 0.1), rgba(255, 215, 0, 0.1)); color: var(--text-primary); padding: 15px; text-align: center; border-radius: 12px; margin-bottom: 25px; font-size: 14px; font-weight: 600; border: 1px solid rgba(0, 153, 255, 0.3);">
+                        <i class="fas fa-shield-alt"></i> Premium Secure Payment Gateway
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="color: var(--text-gold); font-weight: 600; margin-bottom: 10px;"><i class="fas fa-money-bill-wave"></i> Amount (BDT)</label>
+                        <input type="number" id="withdraw-amount" class="form-control" placeholder="Minimum: 20 BDT" min="20" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 215, 0, 0.3); color: #fff; font-size: 16px; padding: 18px;">
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label style="color: var(--text-gold); font-weight: 600; margin-bottom: 10px;"><i class="fas fa-credit-card"></i> Payment Method</label>
+                        <select id="payment-method" class="form-control" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 215, 0, 0.3); color: #fff; font-size: 16px; padding: 18px;">
+                            <option value="" disabled selected>Select Payment Method</option>
+                            <option value="bkash">bKash</option>
+                            <option value="nagad">Nagad</option>
+                            <option value="rocket">Rocket</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label style="color: var(--text-gold); font-weight: 600; margin-bottom: 10px;"><i class="fas fa-phone"></i> Phone Number</label>
+                        <input type="text" id="withdraw-phone" class="form-control" placeholder="01XXXXXXXXX" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 215, 0, 0.3); color: #fff; font-size: 16px; padding: 18px;">
+                    </div>
+                    
+                    <button class="btn live-gradient-bg" onclick="withdrawPoints()" style="margin-top: 30px;">
+                        <i class="fas fa-paper-plane"></i> CONFIRM PREMIUM WITHDRAWAL
+                    </button>
+                </div>
+
+                <div id="withdraw-status" style="margin-top: 20px; text-align: center;"></div>
+            </div>
+        </div>
+        
+        <!-- NOTICE PAGE -->
+        <div class="page-section" id="notice-page">
+            <h3 style="margin-bottom: 25px; font-weight: 800; font-size: 22px;" class="text-gradient">Premium Updates</h3>
+            
+            <div class="user-card" style="display: block; border-left: 4px solid #FFD700; background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), transparent);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center;">
+                    <h4 style="font-size: 16px; font-weight: 700;" class="text-gradient"><i class="fas fa-sync-alt" style="margin-right: 8px;"></i> System Sync</h4>
+                    <span style="font-size: 12px; color: var(--text-gold); font-weight: 600;">Just Now</span>
+                </div>
+                <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Your earnings data is synced with our secure premium server automatically. All transactions are encrypted.</p>
+            </div>
+            
+            <div class="user-card" style="display: block; border-left: 4px solid #0099FF; background: linear-gradient(135deg, rgba(0, 153, 255, 0.05), transparent); margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center;">
+                    <h4 style="font-size: 16px; font-weight: 700;" class="text-blue"><i class="fas fa-bolt" style="margin-right: 8px;"></i> Payment Update</h4>
+                    <span style="font-size: 12px; color: #0099FF; font-weight: 600;">1h ago</span>
+                </div>
+                <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Withdrawals are processed automatically within 1-2 hours for premium members. Instant processing available for VIP users.</p>
+            </div>
+            
+            <div class="user-card" style="display: block; border-left: 4px solid #00DE76; background: linear-gradient(135deg, rgba(0, 222, 118, 0.05), transparent); margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center;">
+                    <h4 style="font-size: 16px; font-weight: 700;" class="text-success"><i class="fas fa-gem" style="margin-right: 8px;"></i> New Feature</h4>
+                    <span style="font-size: 12px; color: #00DE76; font-weight: 600;">Today</span>
+                </div>
+                <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Introducing Premium Auto Mode! Earn continuously without manual clicks. Enable Auto Mode for hands-free earnings.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><i class="fas fa-crown" style="margin-right: 5px; color: #FFD700;"></i> © 2025 SocialPremium Rewards. All rights reserved.</p>
+            <p style="margin-top: 8px; font-size: 11px; color: #777;">Premium Experience • Secure Payments • Instant Processing</p>
+        </div>
+    </div>
+
+    <!-- Premium Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showPage('home-page', this)">
+            <i class="fas fa-home"></i> <span>Home</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('earn-page', this)">
+            <i class="fas fa-gem"></i> <span>Earn</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('withdraw-page', this)">
+            <i class="fas fa-wallet"></i> <span>Wallet</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('notice-page', this)">
+            <i class="fas fa-bell"></i> <span>Updates</span>
+        </a>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Notification</span>
+    </div>
+
+    <!-- PREMIUM JAVASCRIPT LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide loading screen and show main content
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                const mainContainer = document.getElementById('main-container');
+                
+                if (loadingScreen && mainContainer) {
+                    loadingScreen.classList.add('hidden');
+                    mainContainer.classList.add('active');
+                }
+            }, 2000);
+            
+            const POINTS_PER_AD = 0.10;
+            const MIN_WITHDRAW_TAKA = 10;
+            const BOT_TOKEN = "8418099236:AAF1AmqYC-Yo9_fQPC0kJZYPioL_0T_9mJI";
+            const ADMIN_CHAT_ID = "6814726328";
+            
+            // --- PREMIUM VARIABLES INITIALIZATION ---
+            let watchedAdsCount = 0;
+            let earnedPoints = 0.00;
+            let userId = "000000";
+            
+            let autoAdInterval;
+            let isAutoMode = false;
+            let isAdLoading = false;
+            let isWithdrawUnlocked = false;
+
+            // --- LOAD DATA SAFELY ---
+            function loadUserData() {
+                // Initialize ID
+                const storedId = localStorage.getItem('userId');
+                if (storedId) {
+                    userId = storedId;
+                } else {
+                    userId = Math.floor(100000 + Math.random() * 900000).toString();
+                    localStorage.setItem('userId', userId);
+                }
+
+                // Initialize Stats
+                const storedAds = localStorage.getItem('watchedAdsCount');
+                if (storedAds !== null) {
+                    watchedAdsCount = parseInt(storedAds);
+                }
+
+                const storedPoints = localStorage.getItem('earnedPoints');
+                if (storedPoints !== null) {
+                    earnedPoints = parseFloat(storedPoints);
+                }
+            }
+
+            function saveUserData() {
+                localStorage.setItem('watchedAdsCount', watchedAdsCount);
+                localStorage.setItem('earnedPoints', earnedPoints.toFixed(2));
+            }
+
+            // --- PREMIUM UI UPDATES ---
+            function updateUI() {
+                const idEl = document.getElementById('user-id');
+                if (idEl) idEl.textContent = userId;
+
+                const avatarEl = document.getElementById('user-avatar');
+                if (avatarEl) avatarEl.textContent = userId.charAt(0).toUpperCase();
+
+                const adsEl = document.getElementById('watched-ads');
+                if (adsEl) adsEl.textContent = watchedAdsCount;
+
+                const pointsEl = document.getElementById('earned-money');
+                if (pointsEl) pointsEl.innerHTML = earnedPoints.toFixed(2) + ' <span style="font-size:16px">৳</span>';
+
+                // Earn Page Stats
+                const dailyEl = document.getElementById('daily-earned');
+                if (dailyEl) dailyEl.textContent = earnedPoints.toFixed(2);
+
+                // Withdraw Page Stats
+                const withdrawEl = document.getElementById('total-earned-withdraw');
+                if (withdrawEl) withdrawEl.textContent = earnedPoints.toFixed(2) + " ৳";
+
+                updateProgress();
+            }
+
+            function updateProgress() {
+                const progressFill = document.getElementById('progress-fill');
+                const progressText = document.getElementById('ads-progress');
+                
+                if (progressFill && progressText) {
+                    const progressPercent = (earnedPoints / MIN_WITHDRAW_TAKA) * 100;
+                    progressFill.style.width = `${Math.min(progressPercent, 100)}%`;
+                    progressText.textContent = `${earnedPoints.toFixed(2)} / ${MIN_WITHDRAW_TAKA} ৳`;
+                }
+            }
+
+            // --- AD FUNCTIONS ---
+            function checkAdReady() {
+                const statusEl = document.getElementById('ad-status');
+                if (!statusEl) return;
+
+                if (typeof window.show_10279477 !== 'function') {
+                    statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting to Premium Network...';
+                    setTimeout(checkAdReady, 1000);
+                } else {
+                    statusEl.innerHTML = '<i class="fas fa-bolt" style="color: #FFD700"></i> Premium Network Active';
+                }
+            }
+
+            window.watchAd = function() {
+                if (isAdLoading) return;
+                
+                if (typeof window.show_10279477 !== 'function') {
+                    showNotification('Connecting to Premium Server...', 'info');
+                    return;
+                }
+
+                isAdLoading = true;
+                toggleButtons(true);
+                
+                const statusEl = document.getElementById('ad-status');
+                if(statusEl) statusEl.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Playing Premium Video...';
+                
+                window.show_10279477().then(() => {
+                    watchedAdsCount++;
+                    earnedPoints += POINTS_PER_AD;
+                    
+                    saveUserData();
+                    updateUI();
+                    
+                    if(statusEl) statusEl.innerHTML = '<i class="fas fa-check-circle" style="color: #FFD700"></i> Premium Reward Added';
+                    createCoinAnimation();
+                    showNotification(`+${POINTS_PER_AD} BDT Added to Balance!`, 'success');
+                    
+                    handleAutoMode();
+                }).catch(error => {
+                    handleAdError();
+                });
+            };
+
+            function handleAutoMode() {
+                if (isAutoMode) {
+                    setTimeout(() => {
+                        isAdLoading = false;
+                        toggleButtons(false);
+                        window.watchAd();
+                    }, 10000);
+                } else {
+                    isAdLoading = false;
+                    toggleButtons(false);
+                }
+            }
+
+            function handleAdError() {
+                isAdLoading = false;
+                toggleButtons(false);
+                const statusEl = document.getElementById('ad-status');
+                if(statusEl) statusEl.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: #FF416C"></i> Network Error';
+                showNotification('Premium Network Error. Retrying...', 'error');
+                if (isAutoMode) setTimeout(window.watchAd, 10000);
+            }
+
+            function toggleButtons(disabled) {
+                const ids = ['watch-ad-btn', 'watch-ad-btn-earn'];
+                ids.forEach(id => {
+                    const btn = document.getElementById(id);
+                    if (btn) {
+                        btn.disabled = disabled;
+                        btn.style.opacity = disabled ? '0.5' : '1';
+                    }
+                });
+            }
+
+            function createCoinAnimation() {
+                // Find visible button
+                let targetBtn = document.getElementById('watch-ad-btn');
+                if (!targetBtn || targetBtn.offsetParent === null) {
+                    targetBtn = document.getElementById('watch-ad-btn-earn');
+                }
+                
+                let x = window.innerWidth / 2;
+                let y = window.innerHeight / 2;
+                
+                if (targetBtn && targetBtn.offsetParent !== null) {
+                    const rect = targetBtn.getBoundingClientRect();
+                    x = rect.left + rect.width / 2;
+                    y = rect.top + rect.height / 2;
+                }
+                
+                // Create multiple coins for premium effect
+                for (let i = 0; i < 3; i++) {
+                    const coin = document.createElement('div');
+                    coin.className = 'coin-animation';
+                    coin.innerHTML = '<i class="fas fa-coins" style="background: linear-gradient(135deg, #FFD700, #FFA500); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>';
+                    coin.style.left = `${x + (Math.random() * 50 - 25)}px`;
+                    coin.style.top = `${y + (Math.random() * 50 - 25)}px`;
+                    coin.style.animationDelay = `${i * 0.1}s`;
+                    document.body.appendChild(coin);
+                    setTimeout(() => { 
+                        if(coin.parentNode) coin.parentNode.removeChild(coin); 
+                    }, 1000);
+                }
+            }
+
+            // --- AUTO MODE ---
+            window.startAutoAds = function() {
+                isAutoMode = true;
+                updateAutoButtons(true);
+                const statusEl = document.getElementById('ad-status');
+                if(statusEl) statusEl.innerHTML = '<i class="fas fa-robot" style="color: #0099FF"></i> Premium Auto Active';
+                showNotification('Premium Auto Mode Activated!', 'success');
+                window.watchAd();
+            };
+
+            window.stopAutoAds = function() {
+                isAutoMode = false;
+                updateAutoButtons(false);
+                const statusEl = document.getElementById('ad-status');
+                if(statusEl) statusEl.innerHTML = '<i class="fas fa-pause" style="color: #FFD700"></i> Auto Stopped';
+                showNotification('Auto Mode Stopped', 'info');
+            };
+
+            function updateAutoButtons(isActive) {
+                const autoBtns = ['auto-ad-btn', 'auto-ad-btn-earn'];
+                const stopBtns = ['stop-auto-btn', 'stop-auto-btn-earn'];
+                const watchBtns = ['watch-ad-btn', 'watch-ad-btn-earn'];
+
+                autoBtns.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.disabled = isActive;
+                });
+                stopBtns.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.disabled = !isActive;
+                });
+                watchBtns.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.disabled = isActive;
+                });
+            }
+
+            // --- WITHDRAW LOGIC ---
+            window.showWithdrawForm = function() {
+                window.showPage('withdraw-page', document.querySelector('.nav-item:nth-child(3)'));
+            };
+
+            window.checkWithdrawStatus = function() {
+                const lockContainer = document.getElementById('withdraw-lock-container');
+                const formContent = document.getElementById('withdraw-form-content');
+                const statusDiv = document.getElementById('withdraw-status');
+                const section = document.getElementById('withdraw-section');
+
+                if(!section) return;
+
+                section.style.display = 'block';
+                if(statusDiv) statusDiv.innerHTML = '';
+
+                if (earnedPoints < MIN_WITHDRAW_TAKA) {
+                    if(lockContainer) lockContainer.style.display = 'none';
+                    if(formContent) formContent.style.display = 'none';
+                    if(statusDiv) statusDiv.innerHTML = `<span style="color: #FF416C"><i class="fas fa-lock"></i> Minimum Withdraw: ${MIN_WITHDRAW_TAKA} BDT</span>`;
+                    return;
+                }
+
+                if (isWithdrawUnlocked) {
+                    if(lockContainer) lockContainer.style.display = 'none';
+                    if(formContent) formContent.style.display = 'block';
+                    const amountInput = document.getElementById('withdraw-amount');
+                    if(amountInput) {
+                        amountInput.value = '';
+                        amountInput.placeholder = `Maximum: ${earnedPoints.toFixed(2)} BDT`;
+                        amountInput.max = earnedPoints.toFixed(2);
+                    }
+                } else {
+                    if(lockContainer) lockContainer.style.display = 'block';
+                    if(formContent) formContent.style.display = 'none';
+                }
+            }
+
+            window.unlockWithdrawal = function() {
+                if (typeof window.show_10279477 !== 'function') {
+                    showNotification("Premium network loading...", "error");
+                    return;
+                }
+                showNotification("Playing Premium Verification Video...", "info");
+                
+                window.show_10279477().then(() => {
+                    isWithdrawUnlocked = true;
+                    showNotification("Premium Gateway Unlocked!", "success");
+                    window.checkWithdrawStatus();
+                }).catch(e => {
+                    showNotification("Premium Verification Failed", "error");
+                });
+            };
+
+            window.withdrawPoints = function() {
+                const amountInput = document.getElementById('withdraw-amount');
+                const methodInput = document.getElementById('payment-method');
+                const phoneInput = document.getElementById('withdraw-phone');
+                const statusDiv = document.getElementById('withdraw-status');
+                
+                const amount = parseFloat(amountInput.value);
+                
+                if (!amount || isNaN(amount)) {
+                    showNotification('Invalid Amount', 'error');
+                    return;
+                }
+                if (amount < MIN_WITHDRAW_TAKA) {
+                    showNotification(`Minimum ${MIN_WITHDRAW_TAKA} BDT`, 'error');
+                    return;
+                }
+                if (amount > earnedPoints) {
+                    showNotification('Insufficient Balance', 'error');
+                    return;
+                }
+                if (!methodInput.value) {
+                    showNotification('Select Payment Method', 'error');
+                    return;
+                }
+                if (!phoneInput.value || !/^01[3-9][0-9]{8}$/.test(phoneInput.value)) {
+                    showNotification('Invalid Phone Number', 'error');
+                    return;
+                }
+                
+                earnedPoints -= amount;
+                if (earnedPoints < 0) earnedPoints = 0;
+                
+                isWithdrawUnlocked = false; 
+                
+                saveUserData();
+                updateUI();
+                
+                const message = `💰 SOCIAL PREMIUM WITHDRAWAL 💰\n\n` +
+                                 `👤 User: ${userId}\n` +
+                                 `💎 Amount: ${amount} BDT\n` +
+                                 `🏦 Method: ${methodInput.value.toUpperCase()}\n` +
+                                 `📱 Phone: ${phoneInput.value}\n` +
+                                 `📊 Ads: ${watchedAdsCount}\n` +
+                                 `💰 Balance: ${earnedPoints.toFixed(2)}`;
+                
+                sendWithdrawRequestToAdmin(message);
+                
+                if(statusDiv) statusDiv.innerHTML = '<span style="color: #00DE76"><i class="fas fa-check-circle"></i> Premium Withdrawal Request Successful!</span>';
+                showNotification('Premium Withdrawal Request Sent!', 'success');
+                
+                const formContent = document.getElementById('withdraw-form-content');
+                if(formContent) formContent.style.display = 'none';
+                
+                setTimeout(() => {
+                    const section = document.getElementById('withdraw-section');
+                    if(section) section.style.display = 'none';
+                    window.showPage('home-page', document.querySelector('.nav-item:nth-child(1)'));
+                }, 3000);
+            };
+
+            function sendWithdrawRequestToAdmin(message) {
+                const apiUrl = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${ADMIN_CHAT_ID}&text=${encodeURIComponent(message)}`;
+                fetch(apiUrl).catch(error => console.error('Premium Network Error:', error));
+            }
+
+            // --- GLOBAL HELPERS ---
+            window.showPage = function(pageId, element) {
+                document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
+                const target = document.getElementById(pageId);
+                if(target) target.classList.add('active');
+                
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                if(element) element.classList.add('active');
+                
+                if (pageId === 'withdraw-page') {
+                    const withdrawEl = document.getElementById('total-earned-withdraw');
+                    if(withdrawEl) withdrawEl.textContent = earnedPoints.toFixed(2) + " ৳";
+                    window.checkWithdrawStatus();
+                }
+                if (pageId === 'earn-page') {
+                     const dailyEl = document.getElementById('daily-earned');
+                     if(dailyEl) dailyEl.textContent = earnedPoints.toFixed(2) + " ৳";
+                }
+            };
+
+            function showNotification(message, type) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notification-text');
+                const icon = notification ? notification.querySelector('i') : null;
+                
+                if(!notification || !notificationText) return;
+
+                notificationText.textContent = message;
+                notification.className = `notification ${type}`;
+                
+                if(icon) {
+                    icon.className = '';
+                    if (type === 'success') {
+                        icon.className = 'fas fa-check-circle';
+                    } else if (type === 'error') {
+                        icon.className = 'fas fa-times-circle';
+                    } else {
+                        icon.className = 'fas fa-info-circle';
+                    }
+                }
+
+                notification.classList.add('show');
+                setTimeout(() => notification.classList.remove('show'), 3000);
+            }
+
+            // --- START ---
+            loadUserData();
+            updateUI();
+            checkAdReady();
+        });
+    </script>
+</body>
+</html>
